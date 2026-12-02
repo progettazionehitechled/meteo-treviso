@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <style>
-html, body{
+html,body{
     margin:0;
     padding:0;
     width:100%;
@@ -14,15 +11,15 @@ html, body{
     overflow:hidden;
 }
 
-body{
-    position:relative;
-}
-
 #temp{
     position:absolute;
+    top:0;
+    left:0;
+    color:white;
+    font-size:80px;
     font-family:Arial, sans-serif;
     font-weight:bold;
-    white-space:nowrap;
+    line-height:1;
 }
 </style>
 </head>
@@ -32,42 +29,24 @@ body{
 <div id="temp">--°C</div>
 
 <script>
-const params = new URLSearchParams(window.location.search);
-
-const city = params.get('city') || 'Treviso';
-const size = parseInt(params.get('size') || '250');
-const color = params.get('color') || 'white';
-const font = params.get('font') || 'Arial';
-
-const topPos = parseInt(params.get('top') || '10');
-const rightPos = parseInt(params.get('right') || '10');
-
-const refresh = parseInt(params.get('refresh') || '600');
-
-const tempDiv = document.getElementById('temp');
-
-tempDiv.style.fontSize = size + 'px';
-tempDiv.style.color = color;
-tempDiv.style.fontFamily = font;
-tempDiv.style.top = topPos + 'px';
-tempDiv.style.right = rightPos + 'px';
-
 async function aggiorna() {
     try {
         const response = await fetch(
-            `https://wttr.in/${encodeURIComponent(city)}?format=%t`
+            'https://api.open-meteo.com/v1/forecast?latitude=45.67&longitude=12.24&current=temperature_2m'
         );
 
-        const temperatura = await response.text();
-        tempDiv.textContent = temperatura.trim();
-    } catch(error) {
-        tempDiv.textContent = 'ERR';
-        console.error(error);
+        const data = await response.json();
+
+        document.getElementById('temp').textContent =
+            Math.round(data.current.temperature_2m) + '°C';
+    }
+    catch(err) {
+        document.getElementById('temp').textContent = 'ERR';
     }
 }
 
 aggiorna();
-setInterval(aggiorna, refresh * 1000);
+setInterval(aggiorna, 600000);
 </script>
 
 </body>
