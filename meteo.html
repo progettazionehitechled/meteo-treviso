@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    background:transparent;
+    overflow:hidden;
+}
+
+#meteo{
+    position:absolute;
+    top:0;
+    left:0;
+    font-size:120px;
+    line-height:1;
+}
+</style>
+</head>
+
+<body>
+
+<div id="meteo">⛅</div>
+
+<script>
+
+async function aggiorna() {
+
+    try {
+
+        const response = await fetch(
+            'https://api.open-meteo.com/v1/forecast?latitude=45.6815&longitude=12.3617&current=weather_code'
+        );
+
+        const data = await response.json();
+
+        const code = data.current.weather_code;
+
+        let icona = "⛅";
+
+        if (code === 0)
+            icona = "☀️";
+        else if (code >= 1 && code <= 3)
+            icona = "⛅";
+        else if (code >= 45 && code <= 48)
+            icona = "🌫️";
+        else if (code >= 51 && code <= 67)
+            icona = "🌧️";
+        else if (code >= 71 && code <= 77)
+            icona = "❄️";
+        else if (code >= 80 && code <= 82)
+            icona = "🌦️";
+        else if (code >= 95)
+            icona = "⛈️";
+
+        document.getElementById('meteo').textContent = icona;
+
+    }
+    catch(err) {
+        document.getElementById('meteo').textContent = "❓";
+    }
+}
+
+aggiorna();
+setInterval(aggiorna, 600000);
+
+</script>
+
+</body>
+</html>
