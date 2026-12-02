@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-html,body{
+html, body{
     margin:0;
     padding:0;
     width:100%;
@@ -15,12 +15,11 @@ html,body{
 }
 
 body{
-    display:flex;
-    justify-content:center;
-    align-items:center;
+    position:relative;
 }
 
 #temp{
+    position:absolute;
     font-family:Arial, sans-serif;
     font-weight:bold;
     white-space:nowrap;
@@ -36,15 +35,22 @@ body{
 const params = new URLSearchParams(window.location.search);
 
 const city = params.get('city') || 'Treviso';
-const size = Number(params.get('size') || 250);
+const size = parseInt(params.get('size') || '250');
 const color = params.get('color') || 'white';
 const font = params.get('font') || 'Arial';
+
+const topPos = parseInt(params.get('top') || '10');
+const rightPos = parseInt(params.get('right') || '10');
+
+const refresh = parseInt(params.get('refresh') || '600');
 
 const tempDiv = document.getElementById('temp');
 
 tempDiv.style.fontSize = size + 'px';
 tempDiv.style.color = color;
 tempDiv.style.fontFamily = font;
+tempDiv.style.top = topPos + 'px';
+tempDiv.style.right = rightPos + 'px';
 
 async function aggiorna() {
     try {
@@ -53,16 +59,15 @@ async function aggiorna() {
         );
 
         const temperatura = await response.text();
-        tempDiv.textContent = temperatura;
-    }
-    catch(err) {
+        tempDiv.textContent = temperatura.trim();
+    } catch(error) {
         tempDiv.textContent = 'ERR';
-        console.error(err);
+        console.error(error);
     }
 }
 
 aggiorna();
-setInterval(aggiorna, 600000);
+setInterval(aggiorna, refresh * 1000);
 </script>
 
 </body>
