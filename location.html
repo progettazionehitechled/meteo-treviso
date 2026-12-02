@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;background:transparent">
+
+<div id="posizione" style="
+position:absolute;
+top:0;
+left:0;
+font-size:60px;
+font-family:Arial;
+font-weight:bold;
+color:white;">
+Ricerca...
+</div>
+
+<script>
+async function trovaPosizione(lat, lon) {
+    try {
+        const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`
+        );
+
+        const data = await response.json();
+
+        document.getElementById('posizione').textContent =
+            data.address.city ||
+            data.address.town ||
+            data.address.village ||
+            data.address.municipality ||
+            "Località sconosciuta";
+
+    } catch(error) {
+        document.getElementById('posizione').textContent = 'ERRORE';
+    }
+}
+
+navigator.geolocation.getCurrentPosition(
+    function(pos) {
+        trovaPosizione(
+            pos.coords.latitude,
+            pos.coords.longitude
+        );
+    },
+    function() {
+        document.getElementById('posizione').textContent = 'GPS BLOCCATO';
+    }
+);
+</script>
+
+</body>
+</html>
